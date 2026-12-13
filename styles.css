@@ -31,6 +31,7 @@ dd {
 }
 
 dl {
-  margin: 0;
+  margin-block: var(--p-spacing);
+  margin-inline: 0;
   padding: 0;
 }
