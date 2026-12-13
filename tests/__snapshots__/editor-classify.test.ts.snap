@@ -1,0 +1,91 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`classifyLines > classifies the sample note as recorded 1`] = `
+"other      | ---
+other      | frontmatter: test
+other      | ---
+other      | multiple terms
+term       | are not supported
+definition | : plugin will always use the single line closest to the defi
+other      | 
+other      | Paragraphs between definitions are left alone and not accide
+other      | 
+term       | this is a definition term
+definition | : this is a definition
+other      | 
+term       | 2024-07-17 01:57:06 PM
+definition | : Lorem ipsum dolor sit amet, consectetur adipiscing elit. A
+other      | 
+term       | This is an example term
+definition | : this is the first definition
+other      | 
+other      | : this is a definition on a new line. these will render as r
+other      | 
+term       | this is a term
+definition |   : with an indented definition... that's very long. Lorem i
+definition |   : Let's add another definition.
+definition |   : and a third definition.
+other      | 
+term       | _Italic Term_
+definition |   : with an indented definition
+definition |   : and another indented definition and _italic_ and **bold*
+other      | 
+term       | \`Code Term\`
+definition |   ~ with a tilde for the definition marker and \`inline code\`
+definition |   ~ another definition and _italic_ and **bold** and ==highl
+other      | 
+term       | [This is a linked term](https://example.com)
+definition | : This is a definition for the linked term.
+other      | 
+other      | > > Super nested
+other      | > > : definition?
+other      | > 
+other      | > nested
+other      | > : definition
+other      | 
+other      | \`\`\`
+other      | Term
+other      | : definition
+other      | : another definition
+other      | \`\`\`
+other      | 
+other      | ### Invalid Definitions
+other      | : definition rendering is not valid
+other      | 
+other      | - this is a list
+other      | : definition rendering is not valid
+other      | 
+other      | 0. this is a list
+other      | : definition rendering is not valid
+other      | 
+other      | ![test|200](https://picsum.photos/200/100)
+other      | : definition rendering is not valid
+other      | 
+other      | ---
+other      | : definition rendering is not valid
+other      | 
+other      | ***
+other      | : definition rendering is not valid
+other      | 
+other      | ___
+other      | : definition rendering is not valid[^1]
+other      | 
+other      | [^1]: this is a footnote
+other      | : definition rendering is not valid
+other      | 
+other      | | test         | table        |
+other      | | ------------ | ------------ |
+other      | | a table line | another word |
+other      | : definition rendering is not valid
+other      | 
+other      | $$
+other      | math
+other      | $$
+other      | : definition rendering is not valid
+other      | 
+other      | ^block-id
+other      | : definition rendering is not valid
+other      | 
+other      | [Dataview inline field:: 1]
+other      | (Dataview inline field:: 2)"
+`;
