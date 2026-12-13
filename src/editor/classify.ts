@@ -1,9 +1,16 @@
-import { CODE_BLOCK_DELIMITER, DEFINITION_REGEX, isNotTermSource } from '../syntax';
+import { CODE_BLOCK_DELIMITER, DEFINITION_REGEX, isNotTermSource, matchListMarker } from '../syntax';
 
 export type ClassifiedLine =
 	| { kind: 'other' }
 	| { kind: 'term' }
-	| { kind: 'definition'; indent: string; marker: string };
+	| { kind: 'definition'; indent: string; marker: string; listMarker?: ListMarkerRange };
+
+/** Where the list marker of a definition such as ": - item" sits in its line. */
+export interface ListMarkerRange {
+	ordered: boolean;
+	from: number;
+	to: number;
+}
 
 const OTHER: ClassifiedLine = { kind: 'other' };
 const TERM: ClassifiedLine = { kind: 'term' };
@@ -48,7 +55,18 @@ export function classifyLines(lines: readonly string[]): ClassifiedLine[] {
 			result.push(OTHER);
 		} else if (definitionMatch && (lastLineWasTerm || lastLineWasDefinition)) {
 			const [, indent, marker] = definitionMatch;
-			result.push({ kind: 'definition', indent, marker });
+			const contentStart = lineText.length - lineText.slice(definitionMatch[0].length).trimStart().length;
+			const list = matchListMarker(lineText.slice(contentStart));
+			if (list) {
+				const listMarker = {
+					ordered: list.ordered,
+					from: contentStart,
+					to: contentStart + list.marker.length,
+				};
+				result.push({ kind: 'definition', indent, marker, listMarker });
+			} else {
+				result.push({ kind: 'definition', indent, marker });
+			}
 			lastLineWasDefinition = true;
 			lastLineWasTerm = false;
 		} else if (isNextLineDefinition && !definitionMatch && !isNotTermSource(trimmedLineText)) {

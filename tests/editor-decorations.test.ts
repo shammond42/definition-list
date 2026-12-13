@@ -46,6 +46,29 @@ describe('buildDefinitionDecorations', () => {
 		expect(classes).toEqual(['dl-dt', 'dl-dd-reg', 'dl-marker']);
 	});
 
+	it('turns the dash of a list item definition into a bullet', () => {
+		expect(decorate('Term\n: - item')).toEqual([
+			{ from: 0, to: 0, class: 'dl-dt' },
+			{ from: 5, to: 5, class: 'dl-dd-reg dl-dd-list' },
+			{ from: 5, to: 7, class: 'dl-hidden-marker' },
+			{ from: 7, to: 8, class: 'dl-list-bullet' },
+		]);
+	});
+
+	it('shows the dash while the cursor touches it', () => {
+		const classes = decorate('Term\n: - item', 8).map(d => d.class);
+		expect(classes).toEqual(['dl-dt', 'dl-dd-reg dl-dd-list', 'dl-hidden-marker', 'dl-list-marker']);
+	});
+
+	it('styles the number of an ordered list item definition', () => {
+		expect(decorate('Term\n  : 2. item')).toEqual([
+			{ from: 0, to: 0, class: 'dl-dt' },
+			{ from: 5, to: 5, class: 'dl-dd-indent dl-dd-list' },
+			{ from: 5, to: 9, class: 'dl-hidden-marker' },
+			{ from: 9, to: 11, class: 'dl-list-number' },
+		]);
+	});
+
 	it('keeps the marker hidden while the cursor is elsewhere in the definition', () => {
 		const classes = decorate('Term\n: Definition', 12).map(d => d.class);
 		expect(classes).toEqual(['dl-dt', 'dl-dd-reg', 'dl-hidden-marker']);

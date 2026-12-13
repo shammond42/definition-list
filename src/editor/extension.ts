@@ -22,14 +22,15 @@ export function buildDefinitionDecorations(state: EditorState): DecorationSet {
 		const line = doc.line(index + 1);
 
 		if (classified.kind === 'definition') {
-			const { indent, marker } = classified;
+			const { indent, marker, listMarker } = classified;
 			const isIndented = indent.length > 0;
+			const lineClass = isIndented ? 'dl-dd-indent' : 'dl-dd-reg';
 
 			builder.add(
 				line.from,
 				line.from,
 				Decoration.line({
-					attributes: { class: isIndented ? 'dl-dd-indent' : 'dl-dd-reg' }
+					attributes: { class: listMarker ? `${lineClass} dl-dd-list` : lineClass }
 				})
 			);
 
@@ -47,6 +48,26 @@ export function buildDefinitionDecorations(state: EditorState): DecorationSet {
 					attributes: { class: isCursorTouchingIndentOrMarker ? 'dl-marker' : 'dl-hidden-marker' }
 				})
 			);
+
+			if (listMarker) {
+				const listMarkerFrom = line.from + listMarker.from;
+				const listMarkerTo = line.from + listMarker.to;
+
+				const isCursorTouchingListMarker = selection.ranges.some(range =>
+					range.from <= listMarkerTo && range.to >= listMarkerFrom
+				);
+
+				let listMarkerClass = 'dl-list-number';
+				if (!listMarker.ordered) {
+					listMarkerClass = isCursorTouchingListMarker ? 'dl-list-marker' : 'dl-list-bullet';
+				}
+
+				builder.add(
+					listMarkerFrom,
+					listMarkerTo,
+					Decoration.mark({ attributes: { class: listMarkerClass } })
+				);
+			}
 		} else if (classified.kind === 'term') {
 			builder.add(
 				line.from,

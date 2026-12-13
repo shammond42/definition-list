@@ -18,3 +18,30 @@ export function isNotTermSource(content: string): boolean {
 		content.startsWith('^')
 	);
 }
+
+export interface ListMarker {
+	ordered: boolean;
+	/** The first number of an ordered list item; 1 for unordered items. */
+	start: number;
+	/** The marker itself, such as "-" or "2.", without the space after it. */
+	marker: string;
+	/** Length of the marker plus the whitespace after it. */
+	length: number;
+}
+
+const LIST_MARKER_REGEX = /^([-*+]|(\d+)\.)(\s+)\S/;
+
+/** Reads a list marker from the start of a definition's content, if it has one. */
+export function matchListMarker(content: string): ListMarker | null {
+	const match = LIST_MARKER_REGEX.exec(content);
+	if (!match) {
+		return null;
+	}
+	const ordered = match[2] !== undefined;
+	return {
+		ordered,
+		start: ordered ? Number(match[2]) : 1,
+		marker: match[1],
+		length: match[1].length + match[3].length,
+	};
+}
