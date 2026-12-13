@@ -23,7 +23,6 @@
 	},
 	"devDependencies": {
 		"@types/node": "^22.20.8",
-		"builtin-modules": "3.3.0",
 		"esbuild": "0.28.2",
 		"eslint": "^9.39.5",
 		"eslint-plugin-obsidianmd": "^0.6.0",
