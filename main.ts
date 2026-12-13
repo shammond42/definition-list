@@ -7,22 +7,15 @@ import { processDefinitionLists } from './src/reading/processor';
 const POST_PROCESSOR_SORT_ORDER = 1000;
 
 export default class DefinitionListPlugin extends Plugin {
-	async onload(): Promise<void> {
-		console.log("Definition List Plugin loaded");
-		// Register the post processor for reading mode
+	onload(): void {
+		// Reading view, and anything else Obsidian renders as HTML
 		this.registerMarkdownPostProcessor(this.definitionListPostProcessor, POST_PROCESSOR_SORT_ORDER);
 
-		// Register the editor extension for live preview mode
+		// Live preview
 		this.registerEditorExtension(definitionListExtension);
 	}
 
-	// Post-processor for handling definition lists in reading mode
 	definitionListPostProcessor: MarkdownPostProcessor = (element: HTMLElement): void => {
-		console.log("Post processor running");
 		processDefinitionLists(element);
 	};
-
-	onunload() {
-		// Placeholder
-	}
 }
