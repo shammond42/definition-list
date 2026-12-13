@@ -84,7 +84,21 @@ $ npm run build
 Restart Obsidian and enable the plugin from *Community Plugins* in Settings.
 
 If you wish to make changes to the plugin, run `npm run dev`
-instead of `npm run build`.
+instead of `npm run build`. It builds into `test-vault`, a small vault in this
+repository with sample notes, which you can open in Obsidian to try your changes.
+
+### Tests and Linting
+
+The development tools need Node.js 20.19+, 22.13+ or 24+.
+
+```
+$ npm test
+$ npm run lint
+```
+
+`npm test` runs the unit tests for the live preview and reading view logic.
+`npm run lint` checks the code against the rules Obsidian uses when it reviews
+community plugins.
 
 ## Contributing
 
