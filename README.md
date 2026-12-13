@@ -26,23 +26,51 @@ Third Term, with _Italics_ and ==Highlighting==
   : Third definition, indented
 ```
 
-Multiple definitions with line breaks between them are not fully supported. For example, the following is supported in Pandoc but will **not** render as 1 term with 2 definitions in reading mode. It does render in live preview, though.
+Definitions must directly follow their term. A definition separated from the term by a blank line is not part of the list; it renders as an ordinary paragraph in both reading view and live preview.
 
 ```
 This is an example term
 : this is the first definition
 
-: this is another definition.
+: this is not a definition.
 ```
 
 ### Strict Line Breaks
 
-If you use strict line breaks, you need to use a '\' at the end of lines as follows.
+Definition lists render the same whether Obsidian's **Strict line breaks** setting is on or off. Versions before 0.3.0 needed a `\` at the end of each line when the setting was on; that still works but is no longer necessary.
+
+### Rendered HTML
+
+In reading view, each group of terms and definitions becomes a standard HTML definition list. This markdown:
 
 ```
-Definition term \
-: Definition definition
+First Term
+: This is the definition of the first term.
+Second Term
+: This is one definition of the second term.
+: This is another definition of the second term.
 ```
+
+is rendered as:
+
+```html
+<dl>
+  <dt>First Term</dt>
+  <dd>This is the definition of the first term.</dd>
+  <dt>Second Term</dt>
+  <dd>This is one definition of the second term.</dd>
+  <dd>This is another definition of the second term.</dd>
+</dl>
+```
+
+A few things to know:
+
+- The `<dl>` takes the place of the paragraph. It is not wrapped in a `<p>`.
+- Terms separated by a blank line are separate paragraphs in markdown, so each one gets its own `<dl>`.
+- If a paragraph has other text before or after the list, that text stays in its own `<p>` before or after the `<dl>`.
+- Paragraphs that contain no definition list are not changed at all.
+
+Live preview does not create these elements. It adds classes to the editor lines instead: `dl-dt` on a term line, `dl-dd-reg` on a definition line and `dl-dd-indent` on an indented definition line.
 
 ### Unsupported Definition List Mark-up
 
@@ -53,7 +81,9 @@ Definition term \
 
 ## Styling
 
-Because definition lists are not part of the standard Obsidian markup, they are not recognized by any of the available themes. This plugin adds a couple bits of simple styling, but you will likely have to use [CSS Snippits](https://help.obsidian.md/Extending+Obsidian/CSS+snippets) to style to match your themes.
+Because definition lists are not part of the standard Obsidian markup, they are not recognized by any of the available themes. This plugin adds a couple bits of simple styling, but you will likely have to use [CSS Snippits](https://help.obsidian.md/Extending+Obsidian/CSS+snippets) to style to match your themes. Target the `dl`, `dt` and `dd` elements for reading view, and the classes listed under [Rendered HTML](#rendered-html) for live preview.
+
+**Upgrading from a version before 0.3.0:** the `<dl>` used to be placed inside a `<p>`. If your snippets use selectors such as `p dl` or `p > dl`, change them to target `dl` directly.
 
 If you come up with some CSS that matches a popular theme please share it by creating a [Github Issue](https://github.com/shammond42/definition-list/issues) on this project. I would like to build a collection of CSS samples others can use.
 

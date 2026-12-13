@@ -23,3 +23,6 @@ test-vault/**/.obsidian/workspace.json
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
+
+# The development build of this plugin inside the test vault
+test-vault/.obsidian/plugins/definition-list/
