@@ -9,93 +9,135 @@ function render(html: string): string {
 }
 
 describe('processDefinitionLists: definition lists', () => {
-	it('renders a term and a definition', () => {
-		expect(render('<p dir="auto">Term<br>\n: Definition</p>')).toMatchInlineSnapshot(`"<p dir="auto"><dl><dt>Term</dt><dd>Definition</dd></dl></p>"`);
+	it('replaces the paragraph with a definition list', () => {
+		expect(render('<p dir="auto">Term<br>\n: Definition</p>'))
+			.toBe('<dl><dt>Term</dt><dd>Definition</dd></dl>');
 	});
 
 	it('accepts a tilde as the definition marker', () => {
-		expect(render('<p>Term<br>\n~ Definition</p>')).toMatchInlineSnapshot(`"<p><dl><dt>Term</dt><dd>Definition</dd></dl></p>"`);
+		expect(render('<p>Term<br>\n~ Definition</p>'))
+			.toBe('<dl><dt>Term</dt><dd>Definition</dd></dl>');
+	});
+
+	it('accepts indented definitions', () => {
+		expect(render('<p>Term<br>\n  : One<br>\n  ~ Two</p>'))
+			.toBe('<dl><dt>Term</dt><dd>One</dd><dd>Two</dd></dl>');
 	});
 
 	it('renders several definitions for one term', () => {
-		expect(render('<p>Term<br>\n: One<br>\n: Two<br>\n: Three</p>')).toMatchInlineSnapshot(`"<p><dl><dt>Term</dt><dd>One</dd><dd>Two</dd><dd>Three</dd></dl></p>"`);
+		expect(render('<p>Term<br>\n: One<br>\n: Two<br>\n: Three</p>'))
+			.toBe('<dl><dt>Term</dt><dd>One</dd><dd>Two</dd><dd>Three</dd></dl>');
 	});
 
 	it('keeps inline formatting in terms and definitions', () => {
 		expect(render(
 			'<p><em>Italic Term</em><br>\n: with <em>italic</em>, <strong>bold</strong>, ' +
 			'<mark>highlight</mark> and <a href="https://example.com">link</a></p>'
-		)).toMatchInlineSnapshot(`"<p><dl><dt><em>Italic Term</em></dt><dd>with <em>italic</em>, <strong>bold</strong>, <mark>highlight</mark> and <a href="https://example.com">link</a></dd></dl></p>"`);
+		)).toBe(
+			'<dl><dt><em>Italic Term</em></dt><dd>with <em>italic</em>, <strong>bold</strong>, ' +
+			'<mark>highlight</mark> and <a href="https://example.com">link</a></dd></dl>'
+		);
+	});
+
+	it('renders a definition that starts with formatting', () => {
+		expect(render('<p>Term<br>\n: <code>code</code> first</p>'))
+			.toBe('<dl><dt>Term</dt><dd><code>code</code> first</dd></dl>');
 	});
 
 	it('renders a linked term', () => {
 		expect(render(
 			'<p><a href="https://example.com">A linked term</a><br>\n: Its definition.</p>'
-		)).toMatchInlineSnapshot(`"<p><dl><dt><a href="https://example.com">A linked term</a></dt><dd>Its definition.</dd></dl></p>"`);
+		)).toBe(
+			'<dl><dt><a href="https://example.com">A linked term</a></dt><dd>Its definition.</dd></dl>'
+		);
 	});
 
-	it('uses only the line directly above the definition as the term', () => {
-		expect(render(
-			'<p>multiple terms<br>\nare not supported<br>\n: definition</p>'
-		)).toMatchInlineSnapshot(`"<p>multiple terms<br><dl><dt>are not supported</dt><dd>definition</dd></dl></p>"`);
+	it('puts consecutive groups of one paragraph into one list', () => {
+		expect(render('<p>First<br>\n: One<br>\nSecond<br>\n: Two<br>\n: Three</p>')).toBe(
+			'<dl><dt>First</dt><dd>One</dd><dt>Second</dt><dd>Two</dd><dd>Three</dd></dl>'
+		);
 	});
 
-	it('does not repeat the term when one paragraph holds two groups (issue #6)', () => {
-		expect(render(
-			'<p>First<br>\n: One<br>\nSecond<br>\n: Two</p>'
-		)).toMatchInlineSnapshot(`"<p><dl><dt>First</dt><dd>One</dd></dl><dl><dt>Second</dt><dd>Two</dd></dl></p>"`);
+	it('does not repeat the term (issue #6)', () => {
+		const container = section('<p>First<br>\n: One<br>\nSecond<br>\n: Two</p>');
+		processDefinitionLists(container);
+		expect(container.textContent).toBe('FirstOneSecondTwo');
 	});
 
 	it('renders definition lists inside blockquotes', () => {
-		expect(render(
-			'<blockquote><p>nested<br>\n: definition</p></blockquote>'
-		)).toMatchInlineSnapshot(`"<blockquote><p><dl><dt>nested</dt><dd>definition</dd></dl></p></blockquote>"`);
+		expect(render('<blockquote><p>nested<br>\n: definition</p></blockquote>'))
+			.toBe('<blockquote><dl><dt>nested</dt><dd>definition</dd></dl></blockquote>');
 	});
 
 	it('handles each paragraph of a section separately', () => {
-		expect(render(
-			'<p>First<br>\n: One</p><p>Second<br>\n: Two</p>'
-		)).toMatchInlineSnapshot(`"<p><dl><dt>First</dt><dd>One</dd></dl></p><p><dl><dt>Second</dt><dd>Two</dd></dl></p>"`);
+		expect(render('<p>First<br>\n: One</p><p>Plain</p><p>Second<br>\n: Two</p>')).toBe(
+			'<dl><dt>First</dt><dd>One</dd></dl><p>Plain</p><dl><dt>Second</dt><dd>Two</dd></dl>'
+		);
+	});
+});
+
+describe('processDefinitionLists: paragraphs with other text', () => {
+	it('uses only the line directly above the definition as the term', () => {
+		expect(render('<p dir="auto">multiple terms<br>\nare not supported<br>\n: definition</p>')).toBe(
+			'<p dir="auto">multiple terms</p><dl><dt>are not supported</dt><dd>definition</dd></dl>'
+		);
+	});
+
+	it('keeps line breaks in the text before the list', () => {
+		expect(render('<p>one<br>\ntwo<br>\nTerm<br>\n: definition</p>')).toBe(
+			'<p>one<br>\ntwo</p><dl><dt>Term</dt><dd>definition</dd></dl>'
+		);
+	});
+
+	it('moves text after the list into its own paragraph', () => {
+		expect(render('<p dir="auto">Term<br>\n: definition<br>\nafter<br>\nmore</p>')).toBe(
+			'<dl><dt>Term</dt><dd>definition</dd></dl><p dir="auto">after<br>\nmore</p>'
+		);
+	});
+
+	it('starts a new list after text that separates two groups', () => {
+		expect(render('<p>A<br>\n: one<br>\nbetween<br>\nplain<br>\nB<br>\n: two</p>')).toBe(
+			'<dl><dt>A</dt><dd>one</dd></dl><p>between<br>\nplain</p><dl><dt>B</dt><dd>two</dd></dl>'
+		);
 	});
 });
 
 describe('processDefinitionLists: lines that are not terms', () => {
-	it('does not use an image as a term', () => {
-		expect(render(
-			'<p><img src="https://example.com/a.png" alt="test"><br>\n: not a definition</p>'
-		)).toMatchInlineSnapshot(`"<p><img src="https://example.com/a.png" alt="test"><br>: not a definition<br></p>"`);
+	it.each([
+		['an image', '<p><img src="https://example.com/a.png" alt="test"><br>\n: not a definition</p>'],
+		['an embed', '<p><span class="internal-embed" src="note"></span><br>\n: not a definition</p>'],
+		['a block id caret', '<p>^block-id<br>\n: not a definition</p>'],
+		['a footnote marker', '<p>[^1] text<br>\n: not a definition</p>'],
+		['a table pipe', '<p>| a | b |<br>\n: not a definition</p>'],
+		['a heading marker', '<p># heading<br>\n: not a definition</p>'],
+		['a marker with nothing above it', '<p>: not a definition</p>'],
+		['two markers with nothing above them', '<p>: not a definition<br>\n: nor this</p>'],
+		['a marker without a following space', '<p>Term<br>\n:not a definition</p>'],
+		['a marker with nothing after it', '<p>Term<br>\n: </p>'],
+	])('leaves %s alone', (_name, html) => {
+		expect(render(html)).toBe(html);
 	});
 
-	it('does not use a line holding a footnote back-reference as a term', () => {
-		expect(render(
-			'<p>A footnote <a href="#fnref-1" class="footnote-backref footnote-link">↩︎</a><br>\n' +
-			': not a definition</p>'
-		)).toMatchInlineSnapshot(`"<p>A footnote <a href="#fnref-1" class="footnote-backref footnote-link">↩︎</a><br>: not a definition<br></p>"`);
-	});
-
-	it('does not use a line starting with a block id caret as a term', () => {
-		expect(render('<p>^block-id<br>\n: not a definition</p>')).toMatchInlineSnapshot(`"<p>^block-id<br>: not a definition<br></p>"`);
-	});
-
-	it('leaves a definition marker with no term above it as text', () => {
-		expect(render('<p>: not a definition</p>')).toMatchInlineSnapshot(`"<p>: not a definition<br></p>"`);
+	it('leaves footnote text alone', () => {
+		const html =
+			'<li><p>this is a footnote<br>\n: not a definition ' +
+			'<a href="#fnref-1" class="footnote-backref footnote-link">↩︎</a></p></li>';
+		expect(render(html)).toBe(html);
 	});
 });
 
-// Each of these describes the behaviour an open issue asks for. They fail
-// against the current renderer and are expected to pass after its rewrite.
-describe('processDefinitionLists: open issues', () => {
-	it.fails('leaves a paragraph without a definition list untouched', () => {
+describe('processDefinitionLists: paragraphs without a definition list', () => {
+	it('leaves a paragraph untouched', () => {
 		const html = '<p dir="auto">Just a paragraph<br>\nwith two lines.</p>';
 		expect(render(html)).toBe(html);
 	});
 
-	it.fails('leaves an empty paragraph empty (issue #16)', () => {
+	it('leaves an empty paragraph empty (issue #16)', () => {
 		const html = '<p dir="auto"></p>';
 		expect(render(html)).toBe(html);
 	});
 
-	it.fails('leaves Dataview inline fields untouched (issue #9)', () => {
+	it('leaves Dataview inline fields untouched (issue #9)', () => {
 		const html =
 			'<p dir="auto"><span class="dataview inline-field">' +
 			'<span class="dataview inline-field-key">Key</span>' +
@@ -103,26 +145,70 @@ describe('processDefinitionLists: open issues', () => {
 		expect(render(html)).toBe(html);
 	});
 
-	it.fails('keeps the original nodes of an untouched paragraph (issue #8)', () => {
+	it('keeps every original node (issue #8)', () => {
 		const container = section('<p>Inline math <span class="math math-inline"></span> here.</p>');
-		const math = container.querySelector('.math');
+		const paragraph = container.firstChild;
+		const children = Array.from(paragraph!.childNodes);
 		processDefinitionLists(container);
-		expect(container.querySelector('.math')).toBe(math);
+		expect(container.firstChild).toBe(paragraph);
+		expect(Array.from(paragraph!.childNodes)).toEqual(children);
+		children.forEach((child, index) => expect(paragraph!.childNodes[index]).toBe(child));
 	});
+});
 
-	it.fails('keeps the original nodes inside a definition (issue #8)', () => {
+describe('processDefinitionLists: content rendered by others', () => {
+	it('moves the original elements into the list (issue #8)', () => {
 		const container = section(
-			'<p>Term<br>\n: Defined as <span class="math math-inline"></span></p>'
+			'<p><span class="math math-inline" id="a"></span><br>\n' +
+			': Defined as <span class="math math-inline" id="b"></span></p>'
 		);
-		const math = container.querySelector('.math');
+		const termMath = container.querySelector('#a');
+		const definitionMath = container.querySelector('#b');
 		processDefinitionLists(container);
-		expect(container.querySelector('dd .math')).toBe(math);
+		expect(container.querySelector('dt #a')).toBe(termMath);
+		expect(container.querySelector('dd #b')).toBe(definitionMath);
 	});
 
-	it.fails('renders a definition list with strict line breaks on (issue #3)', () => {
-		const container = section('<p dir="auto">Term\n: Definition</p>');
+	it('keeps the original elements in text around the list', () => {
+		const container = section(
+			'<p><span class="dataview inline-field"></span><br>\nTerm<br>\n: Definition</p>'
+		);
+		const field = container.querySelector('.inline-field');
 		processDefinitionLists(container);
-		expect(container.querySelector('dt')?.textContent).toBe('Term');
-		expect(container.querySelector('dd')?.textContent).toBe('Definition');
+		expect(container.querySelector('p > .inline-field')).toBe(field);
+	});
+});
+
+describe('processDefinitionLists: strict line breaks (issue #3)', () => {
+	it('renders a definition list from newline-separated lines', () => {
+		expect(render('<p dir="auto">Term\n: Definition</p>'))
+			.toBe('<dl><dt>Term</dt><dd>Definition</dd></dl>');
+	});
+
+	it('renders several definitions and groups', () => {
+		expect(render('<p>First\n: One\n: Two\nSecond\n~ Three</p>')).toBe(
+			'<dl><dt>First</dt><dd>One</dd><dd>Two</dd><dt>Second</dt><dd>Three</dd></dl>'
+		);
+	});
+
+	it('keeps formatting that spans the start of a line', () => {
+		expect(render('<p><strong>Term</strong>\n: with <em>emphasis</em></p>'))
+			.toBe('<dl><dt><strong>Term</strong></dt><dd>with <em>emphasis</em></dd></dl>');
+	});
+
+	it('keeps the text around the list', () => {
+		expect(render('<p>before\nTerm\n: Definition\nafter</p>')).toBe(
+			'<p>before</p><dl><dt>Term</dt><dd>Definition</dd></dl><p>after</p>'
+		);
+	});
+
+	it('still works with the backslash workaround from earlier versions', () => {
+		expect(render('<p>Term<br>\n: Definition</p>'))
+			.toBe('<dl><dt>Term</dt><dd>Definition</dd></dl>');
+	});
+
+	it('leaves a paragraph without a definition list untouched', () => {
+		const html = '<p>one\ntwo\nthree</p>';
+		expect(render(html)).toBe(html);
 	});
 });

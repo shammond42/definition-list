@@ -51,7 +51,7 @@ export function classifyLines(lines: readonly string[]): ClassifiedLine[] {
 			result.push({ kind: 'definition', indent, marker });
 			lastLineWasDefinition = true;
 			lastLineWasTerm = false;
-		} else if (isNextLineDefinition && !isNotTermSource(trimmedLineText)) {
+		} else if (isNextLineDefinition && !definitionMatch && !isNotTermSource(trimmedLineText)) {
 			result.push(TERM);
 			lastLineWasTerm = true;
 			lastLineWasDefinition = false;

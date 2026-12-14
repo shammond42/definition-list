@@ -45,6 +45,10 @@ describe('classifyLines', () => {
 		expect(kinds('Term\n:Definition')).toEqual(['other', 'other']);
 	});
 
+	it('does not use a definition line with no term above it as a term', () => {
+		expect(kinds(': One\n: Two')).toEqual(['other', 'other']);
+	});
+
 	it('leaves ordinary paragraphs alone', () => {
 		expect(kinds('One line\nAnother line\n\nA third')).toEqual([
 			'other', 'other', 'other', 'other',
