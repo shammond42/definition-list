@@ -35,3 +35,29 @@ dl {
   margin-inline: 0;
   padding: 0;
 }
+
+/* lists inside definitions: reading mode */
+.markdown-rendered dd > ul,
+.markdown-rendered dd > ol {
+  margin-block: 0;
+}
+
+/* lists inside definitions: live preview */
+.markdown-source-view.mod-cm6 .cm-line.dl-dd-list {
+  padding-inline-start: calc(var(--list-indent-editing) * 2);
+}
+
+.dl-list-bullet {
+  font-size: 0;
+}
+
+.dl-list-bullet::before {
+  content: "\2022";
+  font-size: var(--font-text-size);
+  color: var(--list-marker-color);
+}
+
+.dl-list-marker,
+.dl-list-number {
+  color: var(--list-marker-color);
+}

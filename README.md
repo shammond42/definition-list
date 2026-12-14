@@ -35,6 +35,23 @@ This is an example term
 : this is not a definition.
 ```
 
+### Lists Inside Definitions
+
+A definition line whose text starts with a list marker (`-`, `*`, `+` or a number such as `1.`) becomes an item of a list inside the definition above it. Consecutive items share one list.
+
+```
+Recipe
+: Steps to follow
+: 1. Mix
+: 2. Bake
+: Notes
+: - Serve warm
+```
+
+If the list comes straight after the term, it becomes the definition. Lists are one level deep; an item cannot hold another list.
+
+In reading view this is a `<ul>` or `<ol>` inside the `<dd>`. In live preview the line gets the extra class `dl-dd-list`, and the marker is wrapped in `dl-list-bullet` or `dl-list-number`.
+
 ### Strict Line Breaks
 
 Definition lists render the same whether Obsidian's **Strict line breaks** setting is on or off. Versions before 0.3.0 needed a `\` at the end of each line when the setting was on; that still works but is no longer necessary.
@@ -77,7 +94,7 @@ Live preview does not create these elements. It adds classes to the editor lines
 - Multi-line terms
 - Multi-line/paragraph definitions
 - Definition lists nested inside definitions
-- Ordered & unordered lists nested inside definitions
+- Lists more than one level deep inside definitions
 
 ## Styling
 

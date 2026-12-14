@@ -93,6 +93,31 @@ describe('classifyLines', () => {
 		expect(kinds('> nested\n> : definition')).toEqual(['other', 'other']);
 	});
 
+	it('reports the list marker of a definition that is a list item (issue #5)', () => {
+		const lines = classifyLines(['Item', ': Definition', ': - bullet', '  : 12. numbered']);
+		expect(lines[1]).toEqual({ kind: 'definition', indent: '', marker: ':' });
+		expect(lines[2]).toEqual({
+			kind: 'definition',
+			indent: '',
+			marker: ':',
+			listMarker: { ordered: false, from: 2, to: 3 },
+		});
+		expect(lines[3]).toEqual({
+			kind: 'definition',
+			indent: '  ',
+			marker: ':',
+			listMarker: { ordered: true, from: 4, to: 7 },
+		});
+	});
+
+	it('does not report a list marker without content after it', () => {
+		expect(classifyLines(['Item', ': -5 degrees', ': -'])).toEqual([
+			{ kind: 'term' },
+			{ kind: 'definition', indent: '', marker: ':' },
+			{ kind: 'definition', indent: '', marker: ':' },
+		]);
+	});
+
 	it('classifies the sample note as recorded', () => {
 		const sample = readFileSync('test-vault/MarkdownSample.md', 'utf8');
 		const lines = sample.split('\n');

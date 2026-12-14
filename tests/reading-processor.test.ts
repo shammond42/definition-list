@@ -212,3 +212,80 @@ describe('processDefinitionLists: strict line breaks (issue #3)', () => {
 		expect(render(html)).toBe(html);
 	});
 });
+
+describe('processDefinitionLists: lists inside definitions (issue #5)', () => {
+	it('adds a bullet list to the definition above it', () => {
+		expect(render('<p>Item<br>\n: Definition<br>\n: - bullet point</p>')).toBe(
+			'<dl><dt>Item</dt><dd>Definition<ul><li>bullet point</li></ul></dd></dl>'
+		);
+	});
+
+	it('puts consecutive items into one list', () => {
+		expect(render('<p>Item<br>\n: Definition<br>\n: - one<br>\n: - two<br>\n: - three</p>')).toBe(
+			'<dl><dt>Item</dt><dd>Definition<ul><li>one</li><li>two</li><li>three</li></ul></dd></dl>'
+		);
+	});
+
+	it('accepts asterisk and plus markers', () => {
+		expect(render('<p>Item<br>\n: * one<br>\n: + two</p>')).toBe(
+			'<dl><dt>Item</dt><dd><ul><li>one</li><li>two</li></ul></dd></dl>'
+		);
+	});
+
+	it('creates a definition for a list that directly follows the term', () => {
+		expect(render('<p>Item<br>\n: - one<br>\n: - two</p>')).toBe(
+			'<dl><dt>Item</dt><dd><ul><li>one</li><li>two</li></ul></dd></dl>'
+		);
+	});
+
+	it('renders numbered items as an ordered list', () => {
+		expect(render('<p>Item<br>\n: Steps<br>\n: 1. first<br>\n: 2. second</p>')).toBe(
+			'<dl><dt>Item</dt><dd>Steps<ol><li>first</li><li>second</li></ol></dd></dl>'
+		);
+	});
+
+	it('keeps the starting number of an ordered list', () => {
+		expect(render('<p>Item<br>\n: 3. third<br>\n: 4. fourth</p>')).toBe(
+			'<dl><dt>Item</dt><dd><ol start="3"><li>third</li><li>fourth</li></ol></dd></dl>'
+		);
+	});
+
+	it('starts a new list when the list type changes', () => {
+		expect(render('<p>Item<br>\n: - bullet<br>\n: 1. number</p>')).toBe(
+			'<dl><dt>Item</dt><dd><ul><li>bullet</li></ul><ol><li>number</li></ol></dd></dl>'
+		);
+	});
+
+	it('attaches a list to the nearest definition above it', () => {
+		expect(render('<p>Item<br>\n: First<br>\n: - a<br>\n: Second<br>\n: - b</p>')).toBe(
+			'<dl><dt>Item</dt><dd>First<ul><li>a</li></ul></dd><dd>Second<ul><li>b</li></ul></dd></dl>'
+		);
+	});
+
+	it('does not carry a list over to the next term', () => {
+		expect(render('<p>A<br>\n: one<br>\n: - x<br>\nB<br>\n: - y</p>')).toBe(
+			'<dl><dt>A</dt><dd>one<ul><li>x</li></ul></dd><dt>B</dt><dd><ul><li>y</li></ul></dd></dl>'
+		);
+	});
+
+	it('keeps formatting inside list items', () => {
+		expect(render('<p>Item<br>\n: - with <strong>bold</strong> text</p>')).toBe(
+			'<dl><dt>Item</dt><dd><ul><li>with <strong>bold</strong> text</li></ul></dd></dl>'
+		);
+	});
+
+	it('works with strict line breaks on', () => {
+		expect(render('<p>Item\n: Definition\n: - one\n: - two</p>')).toBe(
+			'<dl><dt>Item</dt><dd>Definition<ul><li>one</li><li>two</li></ul></dd></dl>'
+		);
+	});
+
+	it.each([
+		['a dash without a space', '<p>Item<br>\n: -5 degrees</p>', '<dl><dt>Item</dt><dd>-5 degrees</dd></dl>'],
+		['a lone dash', '<p>Item<br>\n: -</p>', '<dl><dt>Item</dt><dd>-</dd></dl>'],
+		['a number without a full stop', '<p>Item<br>\n: 1 thing</p>', '<dl><dt>Item</dt><dd>1 thing</dd></dl>'],
+		['a year', '<p>Item<br>\n: 1986 was good</p>', '<dl><dt>Item</dt><dd>1986 was good</dd></dl>'],
+	])('treats %s as ordinary definition text', (_name, html, expected) => {
+		expect(render(html)).toBe(expected);
+	});
+});

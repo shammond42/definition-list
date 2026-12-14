@@ -1,4 +1,4 @@
-import { DEFINITION_WITH_CONTENT_REGEX, isNotTermSource } from '../syntax';
+import { DEFINITION_WITH_CONTENT_REGEX, isNotTermSource, matchListMarker } from '../syntax';
 import { Line, Piece, lineText, pieceToNode, splitIntoLines } from './lines';
 
 const FOOTNOTE_BACKREF_SELECTOR = '.footnote-backref';
@@ -108,6 +108,9 @@ function processParagraph(paragraph: HTMLElement): void {
 	const output: HTMLElement[] = [];
 	let plainLines: Line[] = [];
 	let list: HTMLElement | null = null;
+	// The definition that list items attach to, and the list they are added to.
+	let definition: HTMLElement | null = null;
+	let nestedList: HTMLElement | null = null;
 
 	const flushPlainLines = () => {
 		const plain = buildParagraph(paragraph, plainLines);
@@ -123,6 +126,8 @@ function processParagraph(paragraph: HTMLElement): void {
 		if (kind === 'other') {
 			plainLines.push(line);
 			list = null;
+			definition = null;
+			nestedList = null;
 			return;
 		}
 
@@ -132,9 +137,45 @@ function processParagraph(paragraph: HTMLElement): void {
 			output.push(list);
 		}
 
-		const item = doc.createElement(kind === 'term' ? 'dt' : 'dd');
-		item.append(...contentPieces(line, kind === 'definition').map(pieceToNode));
-		list.append(item);
+		if (kind === 'term') {
+			const term = doc.createElement('dt');
+			term.append(...contentPieces(line, false).map(pieceToNode));
+			list.append(term);
+			definition = null;
+			nestedList = null;
+			return;
+		}
+
+		const pieces = contentPieces(line, true);
+		const listMarker = pieces[0]?.text !== undefined ? matchListMarker(pieces[0].text) : null;
+
+		if (!listMarker) {
+			definition = doc.createElement('dd');
+			definition.append(...pieces.map(pieceToNode));
+			list.append(definition);
+			nestedList = null;
+			return;
+		}
+
+		// A definition such as ": - item" is an item of a list inside the definition above it.
+		if (!definition) {
+			definition = doc.createElement('dd');
+			list.append(definition);
+		}
+
+		const listTag = listMarker.ordered ? 'OL' : 'UL';
+		if (nestedList?.tagName !== listTag) {
+			nestedList = doc.createElement(listTag);
+			if (listMarker.ordered && listMarker.start !== 1) {
+				nestedList.setAttribute('start', String(listMarker.start));
+			}
+			definition.append(nestedList);
+		}
+
+		pieces[0].text = pieces[0].text!.slice(listMarker.length);
+		const listItem = doc.createElement('li');
+		listItem.append(...pieces.filter(piece => piece.text !== '').map(pieceToNode));
+		nestedList.append(listItem);
 	});
 	flushPlainLines();
 
