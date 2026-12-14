@@ -102,6 +102,43 @@ Because definition lists are not part of the standard Obsidian markup, they are 
 
 **Upgrading from a version before 0.3.0:** the `<dl>` used to be placed inside a `<p>`. If your snippets use selectors such as `p dl` or `p > dl`, change them to target `dl` directly.
 
+### Joining Lists Separated by Blank Lines
+
+Terms separated by a blank line each get their own `<dl>`, with paragraph spacing between them. Obsidian renders every paragraph of a note separately, so the plugin cannot merge them into one list. This snippet closes the gap in reading view, so a run of lists reads as one:
+
+```css
+.el-p:has(> dl:only-child) + .el-p > dl:only-child {
+  margin-block-start: 0;
+}
+
+.el-p:has(> dl:only-child):has(+ .el-p > dl:only-child) > dl {
+  margin-block-end: 0;
+}
+```
+
+To lay terms and definitions out side by side, add a grid with a fixed width for the term column. Because the width is fixed, the columns line up across separate lists:
+
+```css
+.markdown-rendered dl {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  column-gap: 1em;
+}
+
+.markdown-rendered dl > dt {
+  grid-column: 1;
+  padding-block: 0;
+}
+
+.markdown-rendered dl > dd {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+}
+```
+
+A term column that sizes itself to the longest term across several lists is not possible, because each list is its own grid. Put the terms on consecutive lines, without blank lines between them, if you need a single `<dl>`.
+
 If you come up with some CSS that matches a popular theme please share it by creating a [Github Issue](https://github.com/shammond42/definition-list/issues) on this project. I would like to build a collection of CSS samples others can use.
 
 ## Future Work
