@@ -92,7 +92,6 @@ If you come up with some CSS that matches a popular theme please share it by cre
 1. Build a collection of sample CSS snippits
 1. Settings to account for common alternatives
     - dt's and dd's inline vs separate lines
-1. Use eslint and improve code quality
 
 ## Building from Source
 
@@ -132,9 +131,4 @@ community plugins.
 
 ## Contributing
 
-Contributions are more than welome. If you wish to do so, please follow these instructions.
-
-1. Fork this repository and follow the steps from the previous section using the forked repository instead
-2. Create a feature branch for the changes
-3. Commit the changes and push them to the forked repository
-4. Submit a pull request
+Contributions are more than welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, test and submit a change.
